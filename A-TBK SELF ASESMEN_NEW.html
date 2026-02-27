@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>A-TBK ANHAR — Self Assesment Karakter</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,700&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root {
+  --sky:#3b82f6;--sky-lt:#dbeafe;--sky-dk:#1d4ed8;
+  --sun:#f59e0b;--sun-lt:#fef3c7;
+  --leaf:#10b981;--leaf-lt:#d1fae5;
+  --rose:#ef4444;--rose-lt:#fee2e2;
+  --violet:#8b5cf6;--violet-lt:#ede9fe;
+  --coral:#f97316;--coral-lt:#ffedd5;
+  --pink:#ec4899;--pink-lt:#fce7f3;
+  --ink:#1e293b;--ink-soft:#475569;
+  --paper:#f8fafc;--white:#ffffff;
+  --border:rgba(30,41,59,0.1);
+  --shadow-sm:0 2px 10px rgba(59,130,246,0.08);
+  --shadow-md:0 8px 30px rgba(59,130,246,0.12);
+  --radius:20px;--radius-sm:12px;--radius-xs:8px;
+  --display:'Fredoka',system-ui,sans-serif;
+  --body:'Nunito',system-ui,sans-serif;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:var(--body);background:var(--paper);color:var(--ink);min-height:100vh;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:radial-gradient(circle at 8% 12%,rgba(59,130,246,.08) 0%,transparent 40%),radial-gradient(circle at 90% 20%,rgba(245,158,11,.07) 0%,transparent 35%),radial-gradient(circle at 75% 80%,rgba(16,185,129,.07) 0%,transparent 40%),radial-gradient(circle at 15% 85%,rgba(139,92,246,.06) 0%,transparent 35%);pointer-events:none;z-index:0;}
+.header{position:sticky;top:0;z-index:200;background:rgba(255,255,255,.94);backdrop-filter:blur(16px);border-bottom:2px solid var(--sky-lt);padding:0 20px;height:62px;display:flex;align-items:center;justify-content:space-between;}
+.logo{display:flex;align-items:center;gap:10px;}
+.logo-mark{width:40px;height:40px;background:linear-gradient(135deg,var(--sky),var(--sky-dk));border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;box-shadow:0 4px 12px rgba(59,130,246,.35);}
+.logo-text{font-family:var(--display);font-size:1.25rem;font-weight:700;color:var(--sky-dk);letter-spacing:.01em;}
+.logo-text span{color:var(--sun);}
+.badge-v{background:linear-gradient(135deg,var(--sun),var(--coral));color:white;font-size:.62rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:20px;box-shadow:0 2px 8px rgba(245,158,11,.3);}
+.header-right{display:flex;align-items:center;gap:8px;font-size:.75rem;color:var(--ink-soft);font-weight:600;}
+.header-right i{color:var(--sky);}
+.progress-wrap{position:sticky;top:62px;z-index:190;background:white;border-bottom:2px solid var(--sky-lt);padding:12px 20px;}
+.progress-steps{max-width:680px;margin:0 auto;display:flex;align-items:center;gap:0;}
+.ps-item{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;position:relative;}
+.ps-item::after{content:'';position:absolute;top:18px;left:50%;width:100%;height:3px;background:var(--border);z-index:0;transition:background .4s;}
+.ps-item:last-child::after{display:none;}
+.ps-item.done::after{background:var(--sky);}
+.ps-dot{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:800;z-index:1;border:3px solid var(--border);background:white;color:var(--ink-soft);transition:.3s;}
+.ps-item.done .ps-dot{background:var(--sky);color:white;border-color:var(--sky);box-shadow:0 2px 8px rgba(59,130,246,.3);}
+.ps-item.active .ps-dot{background:var(--sun);color:white;border-color:var(--sun);box-shadow:0 2px 8px rgba(245,158,11,.3);animation:pulse-dot 1.5s infinite;}
+@keyframes pulse-dot{0%,100%{transform:scale(1);}50%{transform:scale(1.1);}}
+.ps-label{font-size:.62rem;font-weight:700;color:var(--ink-soft);text-align:center;line-height:1.2;white-space:nowrap;}
+.ps-item.active .ps-label{color:var(--sky-dk);}
+.ps-item.done .ps-label{color:var(--sky);}
+.container{max-width:680px;margin:0 auto;padding:32px 20px 80px;position:relative;z-index:1;}
+.step-panel{display:none;animation:slideUp .4s cubic-bezier(.22,1,.36,1) both;}
+.step-panel.active{display:block;}
+@keyframes slideUp{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:translateY(0);}}
+.step-hero{text-align:center;margin-bottom:28px;}
+.step-emoji{font-size:3.2rem;display:block;margin-bottom:10px;animation:bounce-in .5s cubic-bezier(.22,1,.36,1);}
+@keyframes bounce-in{from{transform:scale(.5);opacity:0;}to{transform:scale(1);opacity:1;}}
+.step-title{font-family:var(--display);font-size:1.9rem;font-weight:700;color:var(--sky-dk);margin-bottom:6px;line-height:1.2;}
+.step-desc{font-size:.92rem;color:var(--ink-soft);line-height:1.65;max-width:480px;margin:0 auto;}
+.card{background:white;border-radius:var(--radius);border:2px solid var(--sky-lt);padding:22px;box-shadow:var(--shadow-sm);margin-bottom:18px;position:relative;overflow:hidden;}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(to right,var(--sky),var(--violet));}
+.card.sun-top::before{background:linear-gradient(to right,var(--sun),var(--coral));}
+.card.leaf-top::before{background:linear-gradient(to right,var(--leaf),var(--sky));}
+.card.rose-top::before{background:linear-gradient(to right,var(--rose),var(--pink));}
+.card.violet-top::before{background:linear-gradient(to right,var(--violet),var(--pink));}
+.card-label{display:flex;align-items:center;gap:8px;font-family:var(--display);font-size:.9rem;font-weight:600;color:var(--sky-dk);margin-bottom:16px;}
+.card-label .cl-icon{width:30px;height:30px;border-radius:8px;background:var(--sky-lt);color:var(--sky-dk);display:flex;align-items:center;justify-content:center;font-size:.85rem;flex-shrink:0;}
+.card-label.sun .cl-icon{background:var(--sun-lt);color:var(--coral);}
+.card-label.leaf .cl-icon{background:var(--leaf-lt);color:var(--leaf);}
+.card-label.rose .cl-icon{background:var(--rose-lt);color:var(--rose);}
+.card-label.violet .cl-icon{background:var(--violet-lt);color:var(--violet);}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.form-group{margin-bottom:18px;}
+.form-group:last-child{margin-bottom:0;}
+.form-label{display:block;font-size:.82rem;font-weight:700;color:var(--sky-dk);margin-bottom:7px;letter-spacing:.01em;}
+.input-wrap{position:relative;}
+.input-wrap .inp-icon{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--sky);font-size:1rem;pointer-events:none;}
+.form-input{width:100%;padding:12px 15px;border:2px solid var(--border);border-radius:var(--radius-sm);font-family:var(--body);font-size:.95rem;color:var(--ink);background:var(--paper);transition:border-color .2s,box-shadow .2s,background .2s;appearance:none;-webkit-appearance:none;}
+.form-input:focus{outline:none;border-color:var(--sky);box-shadow:0 0 0 3px rgba(59,130,246,.15);background:white;}
+.input-wrap .form-input{padding-left:40px;}
+select.form-input{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='%233b82f6' d='M5 7l5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;padding-right:38px;cursor:pointer;}
+.jenjang-row{display:flex;gap:10px;flex-wrap:wrap;}
+.jenjang-pill{flex:1;min-width:80px;padding:10px 8px;border-radius:var(--radius-sm);border:2px solid var(--border);background:var(--paper);text-align:center;cursor:pointer;transition:.2s;font-family:var(--body);}
+.jenjang-pill:hover{border-color:var(--sky);background:var(--sky-lt);}
+.jenjang-pill input[type=radio]{display:none;}
+.jenjang-pill.checked{border-color:var(--sky);background:var(--sky);color:white;box-shadow:0 3px 10px rgba(59,130,246,.3);}
+.jenjang-emoji{display:block;font-size:1.6rem;margin-bottom:3px;}
+.jenjang-label{font-size:.75rem;font-weight:700;}
+.opt-group{display:flex;flex-direction:column;gap:9px;}
+.opt-card{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border:2px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;transition:.2s;background:white;}
+.opt-card:hover{border-color:var(--sky);background:var(--sky-lt);}
+.opt-card:has(input:checked){border-color:var(--sky);background:var(--sky-lt);}
+.opt-card input{margin-top:3px;accent-color:var(--sky);flex-shrink:0;width:16px;height:16px;}
+.opt-em{font-size:1.5rem;flex-shrink:0;line-height:1;margin-top:1px;width:30px;text-align:center;}
+.opt-body{flex:1;}
+.opt-main{font-size:.9rem;font-weight:700;color:var(--ink);}
+.opt-hint{font-size:.77rem;color:var(--ink-soft);margin-top:2px;line-height:1.4;}
+.opt-section-label{font-size:.8rem;font-weight:800;color:var(--sky-dk);letter-spacing:.04em;text-transform:uppercase;margin:16px 0 8px;display:flex;align-items:center;gap:7px;}
+.opt-section-label::before{content:'';display:inline-block;width:14px;height:3px;border-radius:3px;background:var(--sky);}
+.brain-quiz-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.brain-quiz-card{padding:14px 12px;border-radius:var(--radius-sm);border:2px solid var(--border);cursor:pointer;transition:.2s;background:white;text-align:center;}
+.brain-quiz-card:hover{border-color:var(--sky);background:var(--sky-lt);}
+.brain-quiz-card:has(input:checked){border-color:var(--sky);background:var(--sky);color:white;}
+.brain-quiz-card input{display:none;}
+.bqc-em{font-size:1.6rem;display:block;margin-bottom:5px;}
+.bqc-main{font-size:.82rem;font-weight:800;line-height:1.3;}
+.mi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;}
+.mi-card{padding:14px 10px;border-radius:var(--radius-sm);border:2px solid var(--border);cursor:pointer;transition:.2s;background:white;text-align:center;}
+.mi-card:hover{border-color:var(--sky);background:var(--sky-lt);}
+.mi-card.selected{border-color:var(--sky);background:var(--sky);color:white;box-shadow:0 3px 10px rgba(59,130,246,.3);}
+.mi-card input[type=checkbox]{display:none;}
+.mi-em{font-size:1.8rem;display:block;margin-bottom:5px;}
+.mi-name{font-size:.76rem;font-weight:800;line-height:1.3;}
+.mi-hint{font-size:.67rem;opacity:.7;margin-top:2px;line-height:1.2;}
+.mi-counter{font-size:.78rem;color:var(--ink-soft);font-weight:700;margin-bottom:10px;padding:6px 12px;background:var(--sky-lt);border-radius:20px;display:inline-block;}
+.upload-zone{border:2.5px dashed var(--sky-lt);border-radius:var(--radius);padding:28px 20px;text-align:center;cursor:pointer;transition:.25s;background:#f0f9ff;display:block;margin-bottom:18px;}
+.upload-zone:hover{border-color:var(--sky);background:var(--sky-lt);}
+.upload-zone.has-img{padding:10px;border-style:solid;border-color:var(--sky);}
+#previewImage{max-width:100%;max-height:200px;border-radius:var(--radius-sm);display:none;box-shadow:var(--shadow-sm);}
+.upload-emoji{font-size:2.5rem;display:block;margin-bottom:8px;}
+.upload-text{font-size:.9rem;font-weight:700;color:var(--sky-dk);}
+.upload-sub{font-size:.76rem;color:var(--ink-soft);margin-top:3px;}
+.nav-row{display:flex;gap:12px;margin-top:28px;}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 24px;border:none;border-radius:50px;font-family:var(--body);font-size:.95rem;font-weight:800;cursor:pointer;transition:.2s;text-decoration:none;white-space:nowrap;}
+.btn:active{transform:scale(.97);}
+.btn-sky{background:linear-gradient(135deg,var(--sky),var(--sky-dk));color:white;flex:1;box-shadow:0 4px 18px rgba(59,130,246,.3);}
+.btn-sky:hover{box-shadow:0 6px 24px rgba(59,130,246,.4);}
+.btn-outline{background:white;border:2px solid var(--border);color:var(--ink-soft);font-weight:700;}
+.btn-outline:hover{border-color:var(--sky);color:var(--sky-dk);background:var(--sky-lt);}
+.btn-sun{background:linear-gradient(135deg,var(--sun),var(--coral));color:white;box-shadow:0 4px 18px rgba(245,158,11,.3);}
+.btn-leaf{background:linear-gradient(135deg,var(--leaf),#059669);color:white;box-shadow:0 4px 16px rgba(16,185,129,.3);}
+.btn-wa{background:linear-gradient(135deg,#25d366,#128c7e);color:white;flex:1;box-shadow:0 4px 18px rgba(37,211,102,.35);}
+.btn-wa:hover{box-shadow:0 6px 24px rgba(37,211,102,.5);}
+.loading-wrap{text-align:center;padding:60px 20px;}
+.loader-ring{width:80px;height:80px;margin:0 auto 24px;border:5px solid var(--sky-lt);border-top-color:var(--sky);border-right-color:var(--sun);border-radius:50%;animation:spin 1s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.loading-emoji{font-size:2.5rem;display:block;margin-bottom:12px;}
+.loading-h{font-family:var(--display);font-size:1.5rem;color:var(--sky-dk);margin-bottom:8px;}
+.loading-p{font-size:.88rem;color:var(--ink-soft);}
+.load-steps{margin-top:28px;text-align:left;display:flex;flex-direction:column;gap:10px;}
+.load-item{display:flex;align-items:center;gap:12px;font-size:.87rem;color:var(--ink-soft);opacity:.35;transition:.4s;}
+.load-item.done{opacity:1;color:var(--ink);}
+.load-dot{width:8px;height:8px;border-radius:50%;background:var(--border);flex-shrink:0;transition:.4s;}
+.load-item.done .load-dot{background:var(--leaf);}
+.load-em{font-size:1rem;}
+.alert{display:flex;gap:11px;padding:12px 14px;border-radius:var(--radius-sm);margin-bottom:8px;font-size:.87rem;line-height:1.5;}
+.alert-rose{background:var(--rose-lt);color:#7f1d1d;border-left:4px solid var(--rose);}
+.alert-leaf{background:var(--leaf-lt);color:#064e3b;border-left:4px solid var(--leaf);}
+.alert-sky{background:var(--sky-lt);color:var(--sky-dk);border-left:4px solid var(--sky);}
+.alert-sun{background:var(--sun-lt);color:#78350f;border-left:4px solid var(--sun);}
+.alert i,.alert .al-em{flex-shrink:0;margin-top:2px;}
+/* ── STEP 6 SELESAI ── */
+.selesai-wrap{text-align:center;padding:20px 0 10px;}
+.selesai-emoji{font-size:5rem;display:block;margin-bottom:16px;animation:bounce-in .6s cubic-bezier(.22,1,.36,1);}
+.selesai-title{font-family:var(--display);font-size:2rem;font-weight:700;color:var(--leaf);margin-bottom:10px;}
+.selesai-sub{font-size:.95rem;color:var(--ink-soft);line-height:1.7;max-width:460px;margin:0 auto 28px;}
+.selesai-card-title{font-family:var(--display);font-size:1rem;font-weight:700;color:#065f46;display:flex;align-items:center;gap:8px;margin-bottom:12px;}
+.selesai-step{display:flex;gap:12px;align-items:flex-start;margin-bottom:10px;font-size:.88rem;color:var(--ink-soft);line-height:1.6;}
+.selesai-step:last-child{margin-bottom:0;}
+.selesai-num{width:26px;height:26px;min-width:26px;border-radius:50%;background:linear-gradient(135deg,var(--leaf),#059669);color:white;display:flex;align-items:center;justify-content:center;font-size:.76rem;font-weight:800;margin-top:1px;}
+.pdf-ready-box{background:linear-gradient(135deg,var(--sky-lt),var(--violet-lt));border:2px solid #c7d2fe;border-radius:var(--radius);padding:18px 20px;margin-bottom:20px;text-align:center;}
+.pdf-ready-box .pr-em{font-size:2.5rem;display:block;margin-bottom:8px;}
+.pdf-ready-box p{font-size:.9rem;font-weight:700;color:var(--sky-dk);line-height:1.6;}
+.send-actions{display:flex;flex-direction:column;gap:12px;margin-top:20px;}
+.send-actions .btn{width:100%;}
+.wa-note{font-size:.76rem;color:var(--ink-soft);text-align:center;margin-top:10px;line-height:1.6;}
+.btn-done{background:linear-gradient(135deg,#10b981,#059669)!important;cursor:default!important;}
+@media(max-width:560px){
+  .step-title{font-size:1.55rem;}
+  .form-row{grid-template-columns:1fr;}
+  .nav-row{flex-direction:column-reverse;}
+  .btn-outline{order:-1;}
+  .jenjang-row{gap:8px;}
+  .brain-quiz-grid{grid-template-columns:1fr;}
+  .mi-grid{grid-template-columns:repeat(3,1fr);}
+  .selesai-title{font-size:1.6rem;}
+}
+</style>
+</head>
+<body>
+<header class="header">
+  <div class="logo">
+    <div class="logo-mark">🧠</div>
+    <div class="logo-text">A-TBK <span>ANHAR</span></div>
+    <div class="badge-v">Self Assesment</div>
+  </div>
+  <div class="header-right"><i class="fa-solid fa-pen-to-square"></i> Self Assesment Karakter</div>
+</header>
+
+<div class="progress-wrap" id="progressWrap">
+  <div class="progress-steps">
+    <div class="ps-item active" id="psi1"><div class="ps-dot">📋</div><div class="ps-label">Data<br>Diri</div></div>
+    <div class="ps-item" id="psi2"><div class="ps-dot">📷</div><div class="ps-label">Upload<br>Tulisan</div></div>
+    <div class="ps-item" id="psi3"><div class="ps-dot">🧠</div><div class="ps-label">Kuis<br>Diri</div></div>
+    <div class="ps-item" id="psi4"><div class="ps-dot">🏆</div><div class="ps-label">Kecerdasan<br>Majemuk</div></div>
+  </div>
+</div>
+
+<div class="container">
+
+<!-- STEP 0 — SYARAT & KETENTUAN -->
+<div id="step-0" class="step-panel active">
+  <div class="step-hero">
+    <span class="step-emoji">📝</span>
+    <div class="step-title">A-TBK Self Assesment</div>
+    <p class="step-desc">Sebelum memulai, baca dulu syarat &amp; ketentuan foto tulisan tangan berikut ya! 🙏</p>
+  </div>
+
+  <div class="card rose-top" style="border-color:#fca5a5;">
+    <div class="card-label rose"><div class="cl-icon"><i class="fa-solid fa-triangle-exclamation"></i></div> ⚠️ Syarat &amp; Ketentuan Foto Tulisan Tangan</div>
+    <div class="alert alert-rose" style="margin-bottom:16px;">
+      <i class="fa-solid fa-circle-exclamation"></i>
+      <span><b>Penting!</b> Pastikan kamu memenuhi semua syarat berikut agar analisa grafologi akurat dan valid.</span>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <div style="display:flex;gap:13px;align-items:flex-start;padding:13px 14px;border-radius:12px;background:#fff8f8;border:1.5px solid #fca5a5;">
+        <div style="width:32px;height:32px;min-width:32px;border-radius:50%;background:#ef4444;color:white;display:flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:800;">1</div>
+        <div><div style="font-size:.9rem;font-weight:800;color:#7f1d1d;margin-bottom:3px;">📄 Kertas HVS Polos Tanpa Garis</div><div style="font-size:.8rem;color:#991b1b;line-height:1.5;">Pastikan tulisan ditulis di kertas HVS putih polos, tanpa garis, kotak, atau motif apapun.</div></div>
+      </div>
+      <div style="display:flex;gap:13px;align-items:flex-start;padding:13px 14px;border-radius:12px;background:#fff8f8;border:1.5px solid #fca5a5;">
+        <div style="width:32px;height:32px;min-width:32px;border-radius:50%;background:#ef4444;color:white;display:flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:800;">2</div>
+        <div><div style="font-size:.9rem;font-weight:800;color:#7f1d1d;margin-bottom:3px;">🖊️ Hanya Boleh Menggunakan Pulpen</div><div style="font-size:.8rem;color:#991b1b;line-height:1.5;">Tidak boleh menggunakan pensil, spidol, atau alat tulis lain. Hanya pulpen tinta hitam atau biru.</div></div>
+      </div>
+      <div style="display:flex;gap:13px;align-items:flex-start;padding:13px 14px;border-radius:12px;background:#fff8f8;border:1.5px solid #fca5a5;">
+        <div style="width:32px;height:32px;min-width:32px;border-radius:50%;background:#ef4444;color:white;display:flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:800;">3</div>
+        <div><div style="font-size:.9rem;font-weight:800;color:#7f1d1d;margin-bottom:3px;">🪑 Tulis di Permukaan Datar &amp; Rata</div><div style="font-size:.8rem;color:#991b1b;line-height:1.5;">Harus menulis di permukaan yang datar dan rata. Tidak boleh berlubang, bergelombang, atau bertekstur.</div></div>
+      </div>
+      <div style="display:flex;gap:13px;align-items:flex-start;padding:13px 14px;border-radius:12px;background:#fff8f8;border:1.5px solid #fca5a5;">
+        <div style="width:32px;height:32px;min-width:32px;border-radius:50%;background:#ef4444;color:white;display:flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:800;">4</div>
+        <div><div style="font-size:.9rem;font-weight:800;color:#7f1d1d;margin-bottom:3px;">📱 Posisi Foto Tegak Lurus (Portrait)</div><div style="font-size:.8rem;color:#991b1b;line-height:1.5;">Ketika difoto, posisi kamera dan kertas harus tegak lurus dalam mode portrait. Jangan miring atau landscape.</div></div>
+      </div>
+      <div style="display:flex;gap:13px;align-items:flex-start;padding:13px 14px;border-radius:12px;background:#fff8f8;border:1.5px solid #fca5a5;">
+        <div style="width:32px;height:32px;min-width:32px;border-radius:50%;background:#ef4444;color:white;display:flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:800;">5</div>
+        <div><div style="font-size:.9rem;font-weight:800;color:#7f1d1d;margin-bottom:3px;">🔍 Foto Harus Jelas &amp; Terang</div><div style="font-size:.8rem;color:#991b1b;line-height:1.5;">Foto tidak boleh pecah, buram, atau gelap. Foto yang jelas sangat penting untuk keakuratan analisa grafologi.</div></div>
+      </div>
+      <div style="display:flex;gap:13px;align-items:flex-start;padding:13px 14px;border-radius:12px;background:#fff8f8;border:1.5px solid #fca5a5;">
+        <div style="width:32px;height:32px;min-width:32px;border-radius:50%;background:#ef4444;color:white;display:flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:800;">6</div>
+        <div><div style="font-size:.9rem;font-weight:800;color:#7f1d1d;margin-bottom:3px;">✍️ Tulisan dalam Bentuk Karangan Essay</div><div style="font-size:.8rem;color:#991b1b;line-height:1.5;">Bukan dalam bentuk poin-poin atau daftar. Harus berupa paragraf narasi yang mengalir secara alami.</div></div>
+      </div>
+      <div style="display:flex;gap:13px;align-items:flex-start;padding:13px 14px;border-radius:12px;background:#fff8f8;border:1.5px solid #fca5a5;">
+        <div style="width:32px;height:32px;min-width:32px;border-radius:50%;background:#ef4444;color:white;display:flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:800;">7</div>
+        <div><div style="font-size:.9rem;font-weight:800;color:#7f1d1d;margin-bottom:3px;">📜 Minimal 4 Paragraf</div><div style="font-size:.8rem;color:#991b1b;line-height:1.5;">Tulisan dibuat dalam bentuk paragraf minimal 4 paragraf agar analisa pola tulisan dapat dilakukan secara menyeluruh.</div></div>
+      </div>
+      <div style="display:flex;gap:13px;align-items:flex-start;padding:14px 15px;border-radius:12px;background:linear-gradient(135deg,#fff7ed,#ffedd5);border:2px solid #f97316;">
+        <div style="width:32px;height:32px;min-width:32px;border-radius:50%;background:linear-gradient(135deg,#f97316,#ea580c);color:white;display:flex;align-items:center;justify-content:center;font-size:1rem;font-weight:800;">✦</div>
+        <div><div style="font-size:.9rem;font-weight:800;color:#9a3412;margin-bottom:4px;">🎯 Tema Tulisan Wajib:</div><div style="font-size:1rem;font-weight:800;color:#ea580c;font-style:italic;line-height:1.5;">"Impianku 5-10 Tahun ke Depan"</div><div style="font-size:.78rem;color:#9a3412;margin-top:4px;line-height:1.5;">Tuliskan impian, harapan, dan rencana hidupmu secara bebas dan jujur dalam tulisan tangan.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="border:2px solid #a7f3d0;background:linear-gradient(135deg,#f0fdf4,#d1fae5);">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+      <div style="font-size:1.5rem;">✅</div>
+      <div style="font-family:var(--display);font-size:1rem;font-weight:700;color:#065f46;">Saya telah membaca &amp; memahami semua syarat di atas</div>
+    </div>
+    <p style="font-size:.82rem;color:#064e3b;line-height:1.6;">Dengan menekan tombol di bawah, saya menyatakan bahwa tulisan tangan yang akan saya upload telah memenuhi semua syarat dan ketentuan yang berlaku.</p>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn btn-sky" style="background:linear-gradient(135deg,#10b981,#059669);box-shadow:0 4px 18px rgba(16,185,129,.35);" onclick="goTo(1)">
+      <i class="fa-solid fa-check-circle"></i> Mulai A-TBK Self Asesmen
+    </button>
+  </div>
+</div>
+
+<!-- STEP 1 — DATA PESERTA -->
+<div id="step-1" class="step-panel">
+  <div class="step-hero">
+    <span class="step-emoji">👋</span>
+    <div class="step-title">Halo! Siapa Namamu?</div>
+    <p class="step-desc">Isi data diri dulu ya, supaya laporan hasil asesmen bisa dibuat khusus untukmu! 😊</p>
+  </div>
+  <div class="card">
+    <div class="card-label"><div class="cl-icon"><i class="fa-solid fa-id-card"></i></div> Data Identitas</div>
+    <div class="form-group">
+      <label class="form-label">Nama Lengkap ✨</label>
+      <div class="input-wrap"><i class="inp-icon fa-solid fa-user"></i><input type="text" id="studentName" class="form-input" placeholder="Tulis nama lengkapmu di sini..."></div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Nomor HP / WhatsApp 📱</label>
+      <div class="input-wrap"><i class="inp-icon fa-solid fa-phone"></i><input type="tel" id="studentPhone" class="form-input" placeholder="Contoh: 08123456789"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Usia 🎂</label>
+        <div class="input-wrap"><i class="inp-icon fa-solid fa-cake-candles"></i><input type="number" id="studentAge" class="form-input" placeholder="Usiamu" min="6" max="25"></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Jenis Kelamin</label>
+        <select id="studentGender" class="form-input"><option value="Laki-laki">♂ Laki-laki</option><option value="Perempuan">♀ Perempuan</option></select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Asal Sekolah 🏫</label>
+      <div class="input-wrap"><i class="inp-icon fa-solid fa-school"></i><input type="text" id="schoolName" class="form-input" placeholder="Nama sekolah atau instansimu"></div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Kelas / Jenjang Pendidikan 📚</label>
+      <div class="jenjang-row">
+        <label class="jenjang-pill" id="jp-sd" onclick="setJenjang('SD',this)"><input type="radio" name="jenjang" value="SD"><span class="jenjang-emoji">🏡</span><span class="jenjang-label">SD</span></label>
+        <label class="jenjang-pill" id="jp-smp" onclick="setJenjang('SMP',this)"><input type="radio" name="jenjang" value="SMP"><span class="jenjang-emoji">📐</span><span class="jenjang-label">SMP</span></label>
+        <label class="jenjang-pill" id="jp-sma" onclick="setJenjang('SMA',this)"><input type="radio" name="jenjang" value="SMA"><span class="jenjang-emoji">🎓</span><span class="jenjang-label">SMA/SMK</span></label>
+        <label class="jenjang-pill" id="jp-lain" onclick="setJenjang('Lainnya',this)"><input type="radio" name="jenjang" value="Lainnya"><span class="jenjang-emoji">🌟</span><span class="jenjang-label">Lainnya</span></label>
+      </div>
+    </div>
+  </div>
+  <div class="nav-row">
+    <button class="btn btn-outline" onclick="goTo(0)"><i class="fa-solid fa-arrow-left"></i> Kembali</button>
+    <button class="btn btn-sky" onclick="goTo(2)">Lanjut Yuk! <i class="fa-solid fa-arrow-right"></i></button>
+  </div>
+</div>
+
+<!-- STEP 2 — UPLOAD FOTO -->
+<div id="step-2" class="step-panel">
+  <div class="step-hero">
+    <span class="step-emoji">📷</span>
+    <div class="step-title">Upload Foto Tulisan Tanganmu</div>
+    <p class="step-desc">Pastikan foto sudah sesuai syarat & ketentuan yang telah dibaca sebelumnya ya! ✅</p>
+  </div>
+
+  <div class="alert alert-sun" style="margin-bottom:16px;">
+    <span class="al-em">📌</span>
+    <span>Tema tulisan: <b>"Impianku 5-10 Tahun ke Depan"</b> — minimal 4 paragraf, ditulis dengan pulpen di kertas HVS polos.</span>
+  </div>
+
+  <label for="fileInput" class="upload-zone" id="uploadZone">
+    <img id="previewImage" src="" alt="Preview">
+    <div id="uploadPlaceholder"><span class="upload-emoji">📷</span><div class="upload-text">Tap di sini untuk Upload Foto Tulisan Tangan</div><div class="upload-sub">Format JPG atau PNG · Wajib untuk keakuratan analisa grafologi</div></div>
+    <input type="file" id="fileInput" accept="image/*" style="display:none">
+  </label>
+
+  <div class="nav-row">
+    <button class="btn btn-outline" onclick="goTo(1)"><i class="fa-solid fa-arrow-left"></i> Kembali</button>
+    <button class="btn btn-sky" onclick="goTo(3)">Lanjut <i class="fa-solid fa-arrow-right"></i></button>
+  </div>
+</div>
+
+<!-- STEP 3 — KUESIONER + DOMINASI OTAK -->
+<div id="step-3" class="step-panel">
+  <div class="step-hero">
+    <span class="step-emoji">🧠</span>
+    <div class="step-title">Kuis Tentang Dirimu!</div>
+    <p class="step-desc">Jawab jujur ya! Tidak ada jawaban yang salah. Semua jawaban membantu memahami potensimu! 💪</p>
+  </div>
+
+  <div class="card">
+    <div class="card-label"><div class="cl-icon"><i class="fa-solid fa-lightbulb"></i></div> E. Cara Belajarku</div>
+    <div class="opt-section-label">8. Cara paling mudah aku bisa memahami pelajaran baru:</div>
+    <div class="opt-group">
+      <label class="opt-card"><input type="radio" name="q_learn" value="Visual"><div class="opt-em">👁️</div><div class="opt-body"><div class="opt-main">Lihat gambar, diagram, video, atau tulisan</div></div></label>
+      <label class="opt-card"><input type="radio" name="q_learn" value="Auditory"><div class="opt-em">👂</div><div class="opt-body"><div class="opt-main">Dengar penjelasan guru atau diskusi bareng teman</div></div></label>
+      <label class="opt-card"><input type="radio" name="q_learn" value="Kinesthetic"><div class="opt-em">🙌</div><div class="opt-body"><div class="opt-main">Langsung coba praktik dan gerak-gerak</div></div></label>
+    </div>
+  </div>
+
+  <div class="card sun-top">
+    <div class="card-label sun"><div class="cl-icon"><i class="fa-solid fa-brain"></i></div> F. Tes Dominasi Otak</div>
+    <div class="alert alert-sun" style="margin-bottom:14px;"><span class="al-em">💡</span><span>Pilih jawaban yang paling <b>jujur</b> mencerminkan kebiasaanmu sehari-hari ya!</span></div>
+
+    <div class="opt-section-label">9. Kalau harus ambil keputusan penting, kamu lebih pakai:</div>
+    <div class="brain-quiz-grid">
+      <label class="brain-quiz-card"><input type="radio" name="bq1" value="kiri"><span class="bqc-em">🧮</span><div class="bqc-main">Logika &amp; Analisa</div></label>
+      <label class="brain-quiz-card"><input type="radio" name="bq1" value="kanan"><span class="bqc-em">💖</span><div class="bqc-main">Firasat &amp; Perasaan</div></label>
+    </div>
+
+    <div class="opt-section-label">10. Kamar atau mejamu biasanya:</div>
+    <div class="brain-quiz-grid">
+      <label class="brain-quiz-card"><input type="radio" name="bq2" value="kiri"><span class="bqc-em">📐</span><div class="bqc-main">Rapi &amp; Teratur</div></label>
+      <label class="brain-quiz-card"><input type="radio" name="bq2" value="kanan"><span class="bqc-em">🌀</span><div class="bqc-main">Agak Berantakan</div></label>
+    </div>
+
+    <div class="opt-section-label">11. Kalau waktu luang, kamu lebih suka:</div>
+    <div class="brain-quiz-grid">
+      <label class="brain-quiz-card"><input type="radio" name="bq3" value="kiri"><span class="bqc-em">📚</span><div class="bqc-main">Baca Buku / Belajar</div></label>
+      <label class="brain-quiz-card"><input type="radio" name="bq3" value="kanan"><span class="bqc-em">🏠</span><div class="bqc-main">Kunjungi / Chat Teman</div></label>
+    </div>
+
+    <div class="opt-section-label">12. Kamu tidak suka kalau orang lain datang terlambat:</div>
+    <div class="brain-quiz-grid">
+      <label class="brain-quiz-card"><input type="radio" name="bq4" value="kiri"><span class="bqc-em">⏰</span><div class="bqc-main">Iya, sangat tidak suka</div></label>
+      <label class="brain-quiz-card"><input type="radio" name="bq4" value="kanan"><span class="bqc-em">😌</span><div class="bqc-main">Santai, tidak masalah</div></label>
+    </div>
+
+    <div class="opt-section-label">13. Tanpa lihat jam, kamu bisa perkirakan sudah jam berapa:</div>
+    <div class="brain-quiz-grid">
+      <label class="brain-quiz-card"><input type="radio" name="bq5" value="kanan"><span class="bqc-em">🔮</span><div class="bqc-main">Bisa, cukup akurat</div></label>
+      <label class="brain-quiz-card"><input type="radio" name="bq5" value="kiri"><span class="bqc-em">❓</span><div class="bqc-main">Sulit, sering meleset</div></label>
+    </div>
+
+    <div class="opt-section-label">14. Warna yang paling kamu suka:</div>
+    <div class="brain-quiz-grid">
+      <label class="brain-quiz-card"><input type="radio" name="bq6" value="kiri"><span class="bqc-em">🌫️</span><div class="bqc-main">Warna Teduh / Netral</div></label>
+      <label class="brain-quiz-card"><input type="radio" name="bq6" value="kanan"><span class="bqc-em">🌈</span><div class="bqc-main">Warna Cerah / Terang</div></label>
+    </div>
+
+    <div class="opt-section-label">15. Kalau kerja kelompok, kamu biasanya jadi:</div>
+    <div class="opt-group">
+      <label class="opt-card"><input type="radio" name="q_role" value="Pemimpin"><div class="opt-em">👑</div><div class="opt-body"><div class="opt-main">Yang memimpin dan mengatur jalannya kelompok</div></div></label>
+      <label class="opt-card"><input type="radio" name="q_role" value="Eksekutor"><div class="opt-em">⚙️</div><div class="opt-body"><div class="opt-main">Yang mengerjakan tugas dengan tekun dan serius</div></div></label>
+      <label class="opt-card"><input type="radio" name="q_role" value="Mediator"><div class="opt-em">🕊️</div><div class="opt-body"><div class="opt-main">Yang menjaga suasana kelompok tetap rukun dan harmonis</div></div></label>
+      <label class="opt-card"><input type="radio" name="q_role" value="Kreator"><div class="opt-em">💡</div><div class="opt-body"><div class="opt-main">Yang sering punya ide-ide kreatif dan segar</div></div></label>
+    </div>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn btn-outline" onclick="goTo(2)"><i class="fa-solid fa-arrow-left"></i> Kembali</button>
+    <button class="btn btn-sky" onclick="goTo(4)">Lanjut <i class="fa-solid fa-arrow-right"></i></button>
+  </div>
+</div>
+
+<!-- STEP 4 — KECERDASAN MAJEMUK -->
+<div id="step-4" class="step-panel">
+  <div class="step-hero">
+    <span class="step-emoji">🏆</span>
+    <div class="step-title">Kecerdasanmu yang Istimewa!</div>
+    <p class="step-desc">Pilih <b>maksimal 3 kecerdasan</b> yang paling terasa kuat dalam dirimu. Setiap orang punya kombinasi uniknya sendiri! ✨</p>
+  </div>
+
+  <div class="card violet-top">
+    <div class="card-label violet"><div class="cl-icon"><i class="fa-solid fa-star"></i></div> G. 7 Kecerdasan Majemuk</div>
+    <div class="alert alert-sky" style="margin-bottom:14px;"><span class="al-em">🎯</span><span>Pilih <b>1 sampai 3</b> kecerdasan yang paling menggambarkan dirimu. Tidak ada yang benar atau salah!</span></div>
+    <div style="text-align:center;margin-bottom:14px;"><span class="mi-counter" id="miCounter">0 / 3 dipilih</span></div>
+    <div class="mi-grid" id="miGrid">
+      <div class="mi-card" onclick="toggleMI(this,'Musical')">
+        <input type="checkbox" name="mi" value="Musical">
+        <span class="mi-em">🎵</span><div class="mi-hint">Suka nyanyi, main musik, ritme</div>
+      </div>
+      <div class="mi-card" onclick="toggleMI(this,'Interpersonal')">
+        <input type="checkbox" name="mi" value="Interpersonal">
+        <span class="mi-em">👤</span><div class="mi-hint">Mengenal diri, tahu kelebihan &amp; kelemahan</div>
+      </div>
+      <div class="mi-card" onclick="toggleMI(this,'Intrapersonal')">
+        <input type="checkbox" name="mi" value="Intrapersonal">
+        <span class="mi-em">👥</span><div class="mi-hint">Pandai bergaul, bijak, empati tinggi</div>
+      </div>
+      <div class="mi-card" onclick="toggleMI(this,'Mathematical')">
+        <input type="checkbox" name="mi" value="Mathematical">
+        <span class="mi-em">🔢</span><div class="mi-hint">Berhitung, mengukur, memprediksi</div>
+      </div>
+      <div class="mi-card" onclick="toggleMI(this,'Language')">
+        <input type="checkbox" name="mi" value="Language">
+        <span class="mi-em">📖</span><div class="mi-hint">Linguistik, adaptasi bahasa, dialek</div>
+      </div>
+      <div class="mi-card" onclick="toggleMI(this,'Logical')">
+        <input type="checkbox" name="mi" value="Logical">
+        <span class="mi-em">🔍</span><div class="mi-hint">Analisa mendalam, menarik kesimpulan</div>
+      </div>
+      <div class="mi-card" onclick="toggleMI(this,'Kinesthetic')">
+        <input type="checkbox" name="mi" value="Kinesthetic">
+        <span class="mi-em">🤸</span><div class="mi-hint">Gerak, olahraga, seni tari, teater</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn btn-outline" onclick="goTo(3)"><i class="fa-solid fa-arrow-left"></i> Kembali</button>
+    <button class="btn btn-sun" onclick="doFinish()"><i class="fa-solid fa-paper-plane"></i> Selesai &amp; Kirim Hasil Tes</button>
+  </div>
+</div>
+
+<!-- STEP 5 — LOADING / GENERATING PDF -->
+<div id="step-5" class="step-panel">
+  <div class="loading-wrap">
+    <div class="loader-ring"></div>
+    <span class="loading-emoji">📄</span>
+    <div class="loading-h">Menyiapkan berkas hasil tesmu...</div>
+    <p class="loading-p" id="loadingStatus">Mengumpulkan semua jawaban...</p>
+    <div class="load-steps">
+      <div class="load-item" id="li1"><div class="load-dot"></div><span class="load-em">📋</span> Merangkum data diri peserta...</div>
+      <div class="load-item" id="li2"><div class="load-dot"></div><span class="load-em">🧠</span> Mengemas jawaban kuis dominasi otak...</div>
+      <div class="load-item" id="li3"><div class="load-dot"></div><span class="load-em">🏆</span> Mencatat pilihan kecerdasan majemuk...</div>
+      <div class="load-item" id="li4"><div class="load-dot"></div><span class="load-em">📄</span> Membuat file PDF hasil tes...</div>
+      <div class="load-item" id="li5"><div class="load-dot"></div><span class="load-em">✅</span> Berkas siap dikirimkan ke ANHAR Foundation!</div>
+    </div>
+  </div>
+</div>
+
+<!-- STEP 6 — SELESAI: KIRIM KE WA -->
+<div id="step-6" class="step-panel">
+  <div class="selesai-wrap">
+    <span class="selesai-emoji">🎉</span>
+    <div class="selesai-title">Tes Selesai!</div>
+    <p class="selesai-sub">Terima kasih sudah menyelesaikan A-TBK Self Assesment. Hasil tesmu akan dianalisa secara mendalam oleh <b>ANHAR Foundation</b> dan disampaikan langsung kepadamu. 🌟</p>
+  </div>
+
+  <div class="pdf-ready-box">
+    <span class="pr-em">📎</span>
+    <p>File PDF berisi seluruh jawaban tes sudah siap!<br>Ikuti 2 langkah berikut untuk mengirimkan ke ANHAR Foundation.</p>
+  </div>
+
+  <div class="card" style="border:2px solid #a7f3d0;">
+    <div class="selesai-card-title">📋 Cara Mengirim Hasil Tesmu</div>
+    <div class="selesai-step">
+      <div class="selesai-num">1</div>
+      <div><b>Klik "Download PDF Hasil Tes"</b> di bawah. File PDF berisi seluruh jawaban tesmu akan tersimpan otomatis di perangkatmu.</div>
+    </div>
+    <div class="selesai-step">
+      <div class="selesai-num">2</div>
+      <div><b>Klik "Kirim via WhatsApp"</b> — PDF akan otomatis terdownload lalu WhatsApp terbuka. Di halaman WhatsApp, tekan ikon <b>lampiran 📎</b>, pilih file PDF yang baru didownload dari folder <b>Downloads</b>, lalu kirim pesan.</div>
+    </div>
+  </div>
+
+  <div class="alert alert-sky" style="margin-bottom:4px;">
+    <span class="al-em">🔒</span>
+    <span>Hasilmu <b>tidak ditampilkan di aplikasi ini</b>. Hanya ANHAR Foundation yang akan menganalisa dan menyampaikan hasilnya kepadamu secara personal.</span>
+  </div>
+
+  <div class="send-actions">
+    <button class="btn btn-sky" id="btnDownloadPDF" onclick="downloadPDF()">
+      <i class="fa-solid fa-file-arrow-down"></i> Langkah 1 — Download PDF Hasil Tes
+    </button>
+    <button class="btn btn-wa" id="btnSendWA" onclick="sendToWA()">
+      <i class="fa-brands fa-whatsapp"></i> Langkah 2 — Kirim via WhatsApp ke ANHAR Foundation
+    </button>
+    <button class="btn btn-outline" onclick="location.reload()">
+      🔄 Isi Tes Ulang dari Awal
+    </button>
+  </div>
+  <p class="wa-note">Tombol Langkah 2 akan otomatis mendownload PDF lalu membuka WhatsApp. Lampirkan file PDF dari folder Downloads, lalu kirim. 📩</p>
+</div>
+
+</div><!-- /container -->
+
+<script>
+const data = {};
+let cur = 0;
+let selectedJenjang = '';
+let uploadedImageData = null;
+let pdfFileName = '';
+
+function setJenjang(val, el) {
+  selectedJenjang = val;
+  document.querySelectorAll('.jenjang-pill').forEach(p => p.classList.remove('checked'));
+  el.classList.add('checked');
+}
+
+function toggleMI(card, val) {
+  const cb = card.querySelector('input[type=checkbox]');
+  const selected = document.querySelectorAll('#miGrid .mi-card.selected');
+  if (!card.classList.contains('selected') && selected.length >= 3) {
+    card.style.borderColor = 'var(--rose)';
+    setTimeout(() => { card.style.borderColor = ''; }, 600);
+    return;
+  }
+  card.classList.toggle('selected');
+  cb.checked = card.classList.contains('selected');
+  const count = document.querySelectorAll('#miGrid .mi-card.selected').length;
+  document.getElementById('miCounter').textContent = count + ' / 3 dipilih';
+}
+
+function goTo(step) {
+  if (step > cur && !validate(cur)) return;
+  document.getElementById('step-' + cur).classList.remove('active');
+  cur = step;
+  document.getElementById('step-' + step).classList.add('active');
+  updateProgress();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function updateProgress() {
+  document.getElementById('progressWrap').style.display = (cur === 0 || cur >= 5) ? 'none' : 'block';
+  const emojis = {1:'📋', 2:'📷', 3:'🧠', 4:'🏆'};
+  [1,2,3,4].forEach(s => {
+    const el = document.getElementById('psi' + s);
+    if (!el) return;
+    el.className = 'ps-item';
+    if (cur > s) { el.classList.add('done'); el.querySelector('.ps-dot').textContent = '✅'; }
+    else if (cur === s) el.classList.add('active');
+    else el.querySelector('.ps-dot').textContent = emojis[s];
+  });
+}
+
+function validate(step) {
+  if (step === 0) return true;
+  if (step === 1) {
+    const name = document.getElementById('studentName').value.trim();
+    const phone = document.getElementById('studentPhone').value.trim();
+    const school = document.getElementById('schoolName').value.trim();
+    if (!name)   { alert('😊 Tuliskan nama lengkapmu dulu ya!'); return false; }
+    if (!phone)  { alert('📱 Nomor HP perlu diisi juga ya!'); return false; }
+    if (!school) { alert('🏫 Nama sekolah atau instansi perlu diisi!'); return false; }
+    if (!selectedJenjang) { alert('📚 Pilih jenjang pendidikanmu dulu ya!'); return false; }
+    data.name   = name;
+    data.phone  = phone;
+    data.school = school;
+    data.age    = document.getElementById('studentAge').value || '—';
+    data.gender = document.getElementById('studentGender').value;
+    data.jenjang = selectedJenjang;
+  }
+  if (step === 3) {
+    const le  = document.querySelector('input[name="q_learn"]:checked');
+    const ro  = document.querySelector('input[name="q_role"]:checked');
+    const bq1 = document.querySelector('input[name="bq1"]:checked');
+    const bq2 = document.querySelector('input[name="bq2"]:checked');
+    const bq3 = document.querySelector('input[name="bq3"]:checked');
+    const bq4 = document.querySelector('input[name="bq4"]:checked');
+    const bq5 = document.querySelector('input[name="bq5"]:checked');
+    const bq6 = document.querySelector('input[name="bq6"]:checked');
+    if (!le)  { alert('👁️ Pilih gaya belajarmu dulu ya!'); return false; }
+    if (!bq1||!bq2||!bq3||!bq4||!bq5||!bq6) { alert('🧠 Jawab semua 6 pertanyaan tes dominasi otak ya!'); return false; }
+    if (!ro)  { alert('👥 Pilih peranmu dalam kerja kelompok ya!'); return false; }
+    data.learningStyle = le.value;
+    data.teamRole      = ro.value;
+    data.bq = [bq1.value, bq2.value, bq3.value, bq4.value, bq5.value, bq6.value];
+    const kiriCount  = data.bq.filter(a => a === 'kiri').length;
+    const kananCount = data.bq.filter(a => a === 'kanan').length;
+    data.brainScoreKiri  = kiriCount;
+    data.brainScoreKanan = kananCount;
+    data.brainType = kananCount > kiriCount ? 'Perasaan / Otak Kanan Dominan' : 'Logika / Otak Kiri Dominan';
+    data.pctLeft  = Math.round((kiriCount  / 6) * 100);
+    data.pctRight = Math.round((kananCount / 6) * 100);
+  }
+  if (step === 4) {
+    const selected = document.querySelectorAll('#miGrid .mi-card.selected');
+    data.multipleIntelligence = Array.from(selected).map(c => c.querySelector('input').value);
+  }
+  return true;
+}
+
+function doFinish() {
+  if (!validate(4)) return;
+  goTo(5);
+  const phases = [
+    {id:'li1', text:'Merangkum data diri peserta...'},
+    {id:'li2', text:'Mengemas jawaban kuis dominasi otak...'},
+    {id:'li3', text:'Mencatat pilihan kecerdasan majemuk...'},
+    {id:'li4', text:'Membuat file PDF hasil tes...'},
+    {id:'li5', text:'Berkas siap dikirimkan ke ANHAR Foundation!'},
+  ];
+  let i = 0;
+  const tick = setInterval(() => {
+    if (i > 0) document.getElementById(phases[i-1].id).classList.add('done');
+    if (i < phases.length) { document.getElementById('loadingStatus').textContent = phases[i].text; i++; }
+    else clearInterval(tick);
+  }, 600);
+  setTimeout(() => { goTo(6); }, phases.length * 600 + 500);
+}
+
+/* ═══════════════════════════════════════
+   LABEL MAPPING UNTUK PDF
+═══════════════════════════════════════ */
+const BQ_QUESTIONS = [
+  'Kalau harus ambil keputusan penting, lebih pakai:',
+  'Kamar atau meja biasanya:',
+  'Kalau waktu luang, lebih suka:',
+  'Tidak suka kalau orang lain datang terlambat:',
+  'Tanpa lihat jam, bisa memperkirakan sudah jam berapa:',
+  'Warna yang paling disukai:',
+];
+const BQ_LABELS = [
+  { kiri:'Logika & Analisa',                   kanan:'Firasat & Perasaan' },
+  { kiri:'Rapi & Teratur',                      kanan:'Agak Berantakan' },
+  { kiri:'Baca Buku / Belajar',                 kanan:'Kunjungi / Chat Teman' },
+  { kiri:'Iya, sangat tidak suka terlambat',    kanan:'Santai, tidak masalah' },
+  { kanan:'Bisa memperkirakan, cukup akurat',   kiri:'Sulit, sering meleset' },
+  { kiri:'Warna Teduh / Netral',                kanan:'Warna Cerah / Terang' },
+];
+const LEARN_LABELS = {
+  Visual:      'Belajar lewat gambar / diagram / video / tulisan',
+  Auditory:    'Belajar lewat mendengar / diskusi / penjelasan lisan',
+  Kinesthetic: 'Belajar lewat praktik langsung / bergerak',
+};
+const ROLE_LABELS = {
+  Pemimpin: 'Pemimpin — memimpin dan mengatur jalannya kelompok',
+  Eksekutor:'Eksekutor — mengerjakan tugas dengan tekun dan serius',
+  Mediator: 'Mediator — menjaga suasana kelompok tetap rukun dan harmonis',
+  Kreator:  'Kreator — menghadirkan ide-ide kreatif dan segar',
+};
+const MI_LABELS = {
+  Musical:       'Suka nyanyi, main musik, ritme',
+  Interpersonal: 'Mengenal diri, tahu kelebihan & kelemahan',
+  Intrapersonal: 'Pandai bergaul, bijak, empati tinggi',
+  Mathematical:  'Berhitung, mengukur, memprediksi',
+  Language:      'Adaptasi bahasa, dialek, komunikasi',
+  Logical:       'Analisa mendalam, menarik kesimpulan',
+  Kinesthetic:   'Gerak, olahraga, seni tari, teater',
+};
+
+/* ═══════════════════════════════════════
+   GENERATE PDF
+═══════════════════════════════════════ */
+function buildPDF() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+  const PW = 210;
+  const ML = 18;
+  const CW = PW - ML * 2;
+  let y = 0;
+
+  function newPage() { doc.addPage(); y = 18; }
+  function checkY(need) { if (y + need > 276) newPage(); }
+
+  function secBanner(title) {
+    checkY(12);
+    doc.setFillColor(29, 78, 216);
+    doc.roundedRect(ML, y, CW, 10, 2, 2, 'F');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9.5);
+    doc.setTextColor(255, 255, 255);
+    doc.text(title, ML + 4, y + 7);
+    y += 14;
+  }
+
+  function labelValue(label, value) {
+    checkY(9);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(8.5);
+    doc.setTextColor(71, 85, 105);
+    doc.text(label, ML, y);
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(30, 41, 59);
+    const lines = doc.splitTextToSize(String(value || '—'), CW - 58);
+    doc.text(lines, ML + 58, y);
+    y += Math.max(7.5, lines.length * 5.2);
+  }
+
+  function ansBox(q, a, bgR, bgG, bgB) {
+    checkY(22);
+    const qLines = doc.splitTextToSize(q, CW - 8);
+    const aLines = doc.splitTextToSize(a, CW - 8);
+    const bh = (qLines.length + aLines.length) * 4.8 + 8;
+    doc.setFillColor(bgR||248, bgG||250, bgB||252);
+    doc.setDrawColor(219, 234, 254);
+    doc.setLineWidth(0.35);
+    doc.roundedRect(ML, y, CW, bh, 2, 2, 'FD');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(8);
+    doc.setTextColor(71, 85, 105);
+    doc.text(qLines, ML + 4, y + 5.5);
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(29, 78, 216);
+    doc.text(aLines, ML + 4, y + 5.5 + qLines.length * 4.8);
+    y += bh + 4;
+  }
+
+  function divider() {
+    checkY(6);
+    doc.setDrawColor(219, 234, 254);
+    doc.setLineWidth(0.3);
+    doc.line(ML, y, PW - ML, y);
+    y += 5;
+  }
+
+  /* ── COVER ── */
+  doc.setFillColor(29, 78, 216);
+  doc.rect(0, 0, PW, 55, 'F');
+  doc.setFillColor(124, 58, 237);
+  doc.rect(0, 40, PW, 15, 'F');
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(8);
+  doc.setTextColor(191, 219, 254);
+  doc.text('ANHAR FOUNDATION  |  A-TBK SELF ASSESMENT  |  DOKUMEN HASIL TES (RAHASIA)', ML, 12);
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(20);
+  doc.setTextColor(255, 255, 255);
+  doc.text('Berkas Hasil Tes A-TBK', ML, 28);
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(10);
+  doc.setTextColor(196, 181, 253);
+  doc.text('Self Assesment Karakter  —  ANHAR Foundation', ML, 37);
+
+  /* info box bawah cover */
+  doc.setFillColor(240, 249, 255);
+  doc.roundedRect(ML, 50, CW, 30, 3, 3, 'F');
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(13);
+  doc.setTextColor(29, 78, 216);
+  doc.text(data.name || '—', ML + 4, 61);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8.5);
+  doc.setTextColor(71, 85, 105);
+  doc.text(
+    (data.school||'—') + '  |  ' + (data.jenjang||'—') + '  |  ' + (data.age||'—') + ' tahun  |  ' + (data.gender||'—'),
+    ML + 4, 68
+  );
+  doc.text('No. HP / WA: ' + (data.phone||'—'), ML + 4, 74);
+  doc.text(
+    'Tanggal: ' + new Date().toLocaleDateString('id-ID',{weekday:'long',year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'}),
+    ML + 4, 80
+  );
+
+  y = 92;
+
+  /* peringatan konfidensialitas */
+  doc.setFillColor(254, 243, 199);
+  doc.setDrawColor(245, 158, 11);
+  doc.setLineWidth(0.5);
+  doc.roundedRect(ML, y, CW, 13, 2, 2, 'FD');
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(8.5);
+  doc.setTextColor(120, 53, 15);
+  doc.text('DOKUMEN RAHASIA — Untuk dianalisa oleh ANHAR Foundation', ML + 4, y + 5.5);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8);
+  doc.setTextColor(146, 64, 14);
+  doc.text('Berkas ini berisi jawaban mentah peserta. Hasil analisa akan disampaikan secara personal oleh ANHAR Foundation.', ML + 4, y + 10);
+  y += 18;
+
+  /* ── A. DATA DIRI ── */
+  secBanner('A. DATA DIRI PESERTA');
+  labelValue('Nama Lengkap', data.name);
+  labelValue('Jenis Kelamin', data.gender);
+  labelValue('Usia', (data.age||'—') + ' tahun');
+  labelValue('Asal Sekolah', data.school);
+  labelValue('Jenjang Pendidikan', data.jenjang);
+  labelValue('No. HP / WhatsApp', data.phone);
+  y += 2;
+  divider();
+
+  /* ── B. FOTO TULISAN TANGAN ── */
+  secBanner('B. FOTO TULISAN TANGAN');
+  if (uploadedImageData) {
+    checkY(82);
+    try {
+      doc.addImage(uploadedImageData, 'JPEG', ML, y, CW, 78);
+      y += 82;
+    } catch(e) {
+      doc.setFont('helvetica','italic');
+      doc.setFontSize(8.5);
+      doc.setTextColor(148,163,184);
+      doc.text('Foto telah diupload — tidak dapat dirender dalam format PDF.', ML, y + 7);
+      y += 14;
+    }
+  } else {
+    doc.setFillColor(241, 245, 249);
+    doc.setDrawColor(219, 234, 254);
+    doc.roundedRect(ML, y, CW, 16, 2, 2, 'FD');
+    doc.setFont('helvetica', 'italic');
+    doc.setFontSize(8.5);
+    doc.setTextColor(148, 163, 184);
+    doc.text('Peserta tidak mengupload foto tulisan tangan.', ML + 4, y + 10);
+    y += 22;
+  }
+  divider();
+
+  /* ── C. GAYA BELAJAR ── */
+  secBanner('C. GAYA BELAJAR (VAK)');
+  ansBox(
+    'Pertanyaan 8: Cara paling mudah memahami pelajaran baru:',
+    LEARN_LABELS[data.learningStyle] || data.learningStyle || '—'
+  );
+  divider();
+
+  /* ── D. TES DOMINASI OTAK ── */
+  secBanner('D. TES DOMINASI OTAK (6 Pertanyaan)');
+  const bqAns = data.bq || [];
+  BQ_QUESTIONS.forEach((q, i) => {
+    const raw  = bqAns[i] || '—';
+    const lbl  = (BQ_LABELS[i] && BQ_LABELS[i][raw]) ? BQ_LABELS[i][raw] : raw;
+    ansBox('Pertanyaan ' + (9 + i) + ': ' + q, lbl, raw==='kiri'?235:255, raw==='kiri'?245:249, raw==='kiri'?255:252);
+  });
+
+  y += 4;
+  divider();
+
+  /* ── E. PERAN TIM ── */
+  secBanner('E. PERAN DALAM KERJA KELOMPOK');
+  ansBox(
+    'Pertanyaan 15: Kalau kerja kelompok, biasanya berperan sebagai:',
+    ROLE_LABELS[data.teamRole] || data.teamRole || '—'
+  );
+  divider();
+
+  /* ── F. KECERDASAN MAJEMUK ── */
+  secBanner('F. KECERDASAN MAJEMUK (Pilihan Peserta)');
+  const mi = data.multipleIntelligence || [];
+  if (mi.length === 0) {
+    checkY(12);
+    doc.setFont('helvetica', 'italic');
+    doc.setFontSize(8.5);
+    doc.setTextColor(148, 163, 184);
+    doc.text('Peserta tidak memilih kecerdasan majemuk.', ML, y + 6);
+    y += 12;
+  } else {
+    const colors = [[237,233,254],[219,234,254],[209,250,229]];
+    const tcolors = [[76,29,149],[29,78,216],[6,95,70]];
+    mi.forEach((m, i) => {
+      checkY(11);
+      const c = colors[i] || colors[2];
+      const t = tcolors[i] || tcolors[2];
+      doc.setFillColor(c[0], c[1], c[2]);
+      doc.setDrawColor(c[0]-20, c[1]-20, c[2]-20);
+      doc.roundedRect(ML, y, CW, 10, 2, 2, 'FD');
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(8.5);
+      doc.setTextColor(t[0], t[1], t[2]);
+      doc.text('#' + (i+1) + '  ' + (MI_LABELS[m] || m), ML + 4, y + 6.8);
+      y += 13;
+    });
+  }
+  y += 4;
+  divider();
+
+  /* ── FOOTER setiap halaman ── */
+  const totalPages = doc.internal.getNumberOfPages();
+  for (let p = 1; p <= totalPages; p++) {
+    doc.setPage(p);
+    doc.setFillColor(30, 41, 59);
+    doc.rect(0, 284, PW, 13, 'F');
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(7);
+    doc.setTextColor(148, 163, 184);
+    doc.text(
+      'ANHAR Foundation  •  A-TBK Self Assesment  •  Dokumen Rahasia untuk Keperluan Analisa Grafologi & Psikotes  •  Halaman ' + p + ' / ' + totalPages,
+      ML, 292
+    );
+  }
+
+  return doc;
+}
+
+/* ═══════════════════════════════════════
+   DOWNLOAD PDF
+═══════════════════════════════════════ */
+function downloadPDF() {
+  try {
+    const doc = buildPDF();
+    const safeName = (data.name || 'Peserta').replace(/[^a-zA-Z0-9\s]/g, '').replace(/\s+/g, '-');
+    const dateStr  = new Date().toISOString().slice(0, 10);
+    doc.save('Hasil-Tes-ATBK-' + safeName + '-' + dateStr + '.pdf');
+    const btn = document.getElementById('btnDownloadPDF');
+    btn.innerHTML = '<i class="fa-solid fa-check-circle"></i> PDF Berhasil Didownload! ✅';
+    btn.classList.add('btn-done');
+    btn.onclick = null;
+  } catch(err) {
+    alert('Terjadi kesalahan saat membuat PDF. Silakan coba lagi.\n' + err.message);
+  }
+}
+
+/* ═══════════════════════════════════════
+   KIRIM VIA WHATSAPP
+═══════════════════════════════════════ */
+function sendToWA() {
+  // Auto-download PDF if not yet downloaded
+  const btn = document.getElementById('btnDownloadPDF');
+  if (!btn.classList.contains('btn-done')) {
+    try {
+      const doc = buildPDF();
+      const safeName = (data.name || 'Peserta').replace(/[^a-zA-Z0-9\s]/g, '').replace(/\s+/g, '-');
+      const dateStr  = new Date().toISOString().slice(0, 10);
+      pdfFileName = 'Hasil-Tes-ATBK-' + safeName + '-' + dateStr + '.pdf';
+      doc.save(pdfFileName);
+      btn.innerHTML = '<i class="fa-solid fa-check-circle"></i> PDF Berhasil Didownload! ✅';
+      btn.classList.add('btn-done');
+      btn.onclick = null;
+    } catch(err) {
+      alert('Gagal membuat PDF. Silakan coba Langkah 1 terlebih dahulu.\n' + err.message);
+      return;
+    }
+  }
+  const tanggal = new Date().toLocaleDateString('id-ID', {day:'numeric', month:'long', year:'numeric'});
+  const msg = encodeURIComponent(
+    'Assalamualaikum ANHAR Foundation 👋\n\n' +
+    'Saya telah menyelesaikan A-TBK Self Assesment.\n' +
+    'File PDF hasil tes saya terlampir bersama pesan ini.\n\n' +
+    '📋 *Data Peserta:*\n' +
+    '• Nama      : ' + (data.name   || '—') + '\n' +
+    '• Sekolah   : ' + (data.school || '—') + '\n' +
+    '• Jenjang   : ' + (data.jenjang|| '—') + '\n' +
+    '• No. HP    : ' + (data.phone  || '—') + '\n' +
+    '• Tgl. Tes  : ' + tanggal + '\n\n' +
+    '📎 *File PDF hasil tes terlampir (sudah terdownload di perangkatmu).*\n\n' +
+    'Mohon dianalisa ya, terima kasih banyak! 🙏'
+  );
+  setTimeout(() => {
+    window.open('https://api.whatsapp.com/send/?phone=6285215544115&text=' + msg, '_blank');
+  }, 800);
+}
+
+/* ═══════════════════════════════════════
+   IMAGE UPLOAD
+═══════════════════════════════════════ */
+document.getElementById('fileInput').addEventListener('change', function(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    uploadedImageData = ev.target.result;
+    const img = document.getElementById('previewImage');
+    img.src = ev.target.result;
+    img.style.display = 'block';
+    document.getElementById('uploadPlaceholder').style.display = 'none';
+    document.getElementById('uploadZone').classList.add('has-img');
+  };
+  reader.readAsDataURL(file);
+});
+</script>
+</body>
+</html>
